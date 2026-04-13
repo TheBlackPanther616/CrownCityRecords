@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crown City Records — AI Music Label</title>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #08080f;
+            color: #e0e0e8;
+            line-height: 1.6;
+        }
+
+        /* HERO SECTION */
+        .hero {
+            text-align: center;
+            padding: 80px 20px 70px;
+            background: linear-gradient(160deg, #0a0a14 0%, #12121f 40%, #1a1428 100%);
+            border-bottom: 3px solid #d4a843;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(212,168,67,0.08) 0%, transparent 60%);
+        }
+        .crown-icon {
+            font-size: 3.5rem;
+            display: block;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            color: #fff;
+            position: relative;
+            z-index: 1;
+        }
+        .hero h1 span { color: #d4a843; }
+        .hero .tagline {
+            font-size: 1.1rem;
+            color: #8888a0;
+            margin-top: 10px;
+            font-style: italic;
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 1;
+        }
+        .hero .label-desc {
+            max-width: 700px;
+            margin: 24px auto 0;
+            font-size: 0.95rem;
+            color: #6a6a80;
+            line-height: 1.7;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* GENRE FILTER BAR */
+        .filter-bar {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 30px 20px 10px;
+            flex-wrap: wrap;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .filter-btn {
+            background: #14141f;
+            color: #8888a0;
+            border: 1px solid #2a2a3e;
+            padding: 8px 22px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.25s ease;
+        }
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: #d4a843;
+            color: #08080f;
+            border-color: #d4a843;
+        }
+
+        /* TRACK LISTING GRID */
+        .tracklist {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px 80px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 30px;
+        }
+
+        /* TRACK CARD */
+        .track-card {
+            background: #111119;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #1e1e2e;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .track-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 35px rgba(212, 168, 67, 0.12);
+        }
+        .track-accent { height: 4px; background: #d4a843; }
+        .track-card[data-genre="hip-hop"] .track-accent { background: #d4a843; }
+        .track-card[data-genre="rap"] .track-accent { background: #e94560; }
+        .track-card[data-genre="rnb"] .track-accent { background: #a855f7; }
+        .track-card[data-genre="pop"] .track-accent { background: #3b82f6; }
+        .track-body { padding: 24px; }
+        .track-number {
+            font-size: 0.75rem;
+            color: #d4a843;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .track-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+        .track-desc {
+            font-size: 0.88rem;
+            color: #8888a0;
+            line-height: 1.7;
+            margin-bottom: 18px;
+        }
+        .track-card audio {
+            width: 100%;
+            height: 40px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+        }
+        .track-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+        .tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .tag-genre { border: 1px solid #d4a843; color: #d4a843; }
+        .tag-tool { color: #fff; }
+        .tag-suno { background: #e94560; }
+        .tag-udio { background: #7c3aed; }
+        .tag-soundraw { background: #0ea5e9; }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            background: #0a0a12;
+            border-top: 1px solid #1e1e2e;
+        }
+        footer p { font-size: 0.85rem; color: #444460; margin-bottom: 6px; }
+        footer .credit { color: #d4a843; font-weight: 600; }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 1.8rem; letter-spacing: 3px; }
+            .tracklist {
+                grid-template-columns: 1fr;
+                padding: 20px 16px 50px;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HERO SECTION -->
+    <header class="hero">
+        <span class="crown-icon">&#128081;</span>
+        <h1>Crown <span>City</span> Records</h1>
+        <p class="tagline">Where AI Meets the Art of Sound</p>
+        <p class="label-desc">
+            Crown City Records is an AI-powered record label showcasing original music
+            created entirely with generative AI tools. Every track on this site was
+            produced using text-to-music AI platforms, demonstrating how artificial
+            intelligence is transforming music production. Browse our catalog, press play,
+            and experience the future of sound.
+        </p>
+    </header>
+
+    <!-- GENRE FILTER -->
+    <nav class="filter-bar">
+        <button class="filter-btn active" data-filter="all">All Tracks</button>
+        <button class="filter-btn" data-filter="hip-hop">Hip-Hop</button>
+        <button class="filter-btn" data-filter="rap">Rap</button>
+        <button class="filter-btn" data-filter="rnb">R&amp;B</button>
+        <button class="filter-btn" data-filter="pop">Pop</button>
+    </nav>
+
+    <!-- TRACKLIST — Audio tags are ACTIVE (uncommented) -->
+    <main class="tracklist" id="tracklist">
+
+        <!-- TRACK 1 -->
+        <article class="track-card" data-genre="hip-hop">
+            <div class="track-accent"></div>
+            <div class="track-body">
+                <div class="track-number">Track 01</div>
+                <h2 class="track-title">Crown Heavy</h2>
+                <p class="track-desc">A hard-hitting hip-hop anthem about the weight of ambition and staying true to your roots. Booming 808 bass, crisp snares, and a hypnotic piano loop drive this track from start to finish.</p>
+                <audio controls src="crown-heavy.mp3"></audio>
+                <div class="track-tags">
+                    <span class="tag tag-genre">Hip-Hop</span>
+                    <span class="tag tag-tool tag-suno">Suno AI</span>
+                </div>
+            </div>
+        </article>
+
+        <!-- TRACK 2 -->
+        <article class="track-card" data-genre="rap">
+            <div class="track-accent"></div>
+            <div class="track-body">
+                <div class="track-number">Track 02</div>
+                <h2 class="track-title">No Handouts</h2>
+                <p class="track-desc">A gritty rap track about grinding from nothing to something with no help. Aggressive trap beats, rapid-fire hi-hats, and raw lyrics paint a picture of relentless hustle and self-made success.</p>
+                <audio controls src="no-handouts.mp3"></audio>
+                <div class="track-tags">
+                    <span class="tag tag-genre">Rap</span>
+                    <span class="tag tag-tool tag-udio">Udio AI</span>
+                </div>
+            </div>
+        </article>
+
+        <!-- TRACK 3 -->
+        <article class="track-card" data-genre="rnb">
+            <div class="track-accent"></div>
+            <div class="track-body">
+                <div class="track-number">Track 03</div>
+                <h2 class="track-title">Midnight Velvet</h2>
+                <p class="track-desc">A smooth R&amp;B slow jam perfect for late-night vibes. Silky vocals float over warm Rhodes keys, soft guitar licks, and a laid-back groove that wraps around you like velvet.</p>
+                <audio controls src="midnight-velvet.mp3"></audio>
+                <div class="track-tags">
+                    <span class="tag tag-genre">R&amp;B</span>
+                    <span class="tag tag-tool tag-suno">Suno AI</span>
+                </div>
+            </div>
+        </article>
+
+        <!-- TRACK 4 -->
+        <article class="track-card" data-genre="pop">
+            <div class="track-accent"></div>
+            <div class="track-body">
+                <div class="track-number">Track 04</div>
+                <h2 class="track-title">Golden Hour</h2>
+                <p class="track-desc">An uplifting pop track about chasing dreams while the sun is still shining. Bright synth melodies, a catchy hook, and an infectious four-on-the-floor beat make this an instant feel-good anthem.</p>
+                <audio controls src="golden-hour.mp3"></audio>
+                <div class="track-tags">
+                    <span class="tag tag-genre">Pop</span>
+                    <span class="tag tag-tool tag-soundraw">Soundraw AI</span>
+                </div>
+            </div>
+        </article>
+
+        <!-- TRACK 5 -->
+        <article class="track-card" data-genre="hip-hop">
+            <div class="track-accent"></div>
+            <div class="track-body">
+                <div class="track-number">Track 05</div>
+                <h2 class="track-title">Block Legends</h2>
+                <p class="track-desc">A nostalgic hip-hop storytelling track honoring the legends of the neighborhood. Old-school boom-bap drums, soulful vocal samples, and scratchy vinyl textures bring the block to life.</p>
+                <audio controls src="block-legends.mp3"></audio>
+                <div class="track-tags">
+                    <span class="tag tag-genre">Hip-Hop</span>
+                    <span class="tag tag-tool tag-udio">Udio AI</span>
+                </div>
+            </div>
+        </article>
+
+        <!-- TRACK 6 -->
+        <article class="track-card" data-genre="rnb">
+            <div class="track-accent"></div>
+            <div class="track-body">
+                <div class="track-number">Track 06</div>
+                <h2 class="track-title">Don't Let Go</h2>
+                <p class="track-desc">An emotional R&amp;B ballad about holding onto love through distance and doubt. Tender piano chords, lush string arrangements, and a soaring vocal performance make this one hit deep.</p>
+                <audio controls src="dont-let-go.mp3"></audio>
+                <div class="track-tags">
+                    <span class="tag tag-genre">R&amp;B</span>
+                    <span class="tag tag-tool tag-soundraw">Soundraw AI</span>
+                </div>
+            </div>
+        </article>
+
+        <!-- TRACK 7 -->
+        <article class="track-card" data-genre="rap">
+            <div class="track-accent"></div>
+            <div class="track-body">
+                <div class="track-number">Track 07</div>
+                <h2 class="track-title">Run It Up</h2>
+                <p class="track-desc">A high-energy rap banger built for the gym and the car. Pounding bass, distorted synths, and a relentless tempo push this track into overdrive. Pure adrenaline from the first beat to the last.</p>
+                <audio controls src="run-it-up.mp3"></audio>
+                <div class="track-tags">
+                    <span class="tag tag-genre">Rap</span>
+                    <span class="tag tag-tool tag-suno">Suno AI</span>
+                </div>
+            </div>
+        </article>
+
+        <!-- TRACK 8 -->
+        <article class="track-card" data-genre="pop">
+            <div class="track-accent"></div>
+            <div class="track-body">
+                <div class="track-number">Track 08</div>
+                <h2 class="track-title">Neon Nights</h2>
+                <p class="track-desc">A danceable pop track with retro synthwave influences. Shimmering arpeggios, a driving bassline, and a euphoric chorus capture the electric energy of city nightlife under glowing neon signs.</p>
+                <audio controls src="neon-nights.mp3"></audio>
+                <div class="track-tags">
+                    <span class="tag tag-genre">Pop</span>
+                    <span class="tag tag-tool tag-udio">Udio AI</span>
+                </div>
+            </div>
+        </article>
+
+        <!-- TRACK 9 -->
+        <article class="track-card" data-genre="hip-hop">
+            <div class="track-accent"></div>
+            <div class="track-body">
+                <div class="track-number">Track 09</div>
+                <h2 class="track-title">Concrete Dreams</h2>
+                <p class="track-desc">A reflective hip-hop track about growing up in the city and dreaming bigger than your zip code. Mellow jazz samples, a head-nodding beat, and thoughtful bars make this one for the late-night thinkers.</p>
+                <audio controls src="concrete-dreams.mp3"></audio>
+                <div class="track-tags">
+                    <span class="tag tag-genre">Hip-Hop</span>
+                    <span class="tag tag-tool tag-soundraw">Soundraw AI</span>
+                </div>
+            </div>
+        </article>
+
+        <!-- TRACK 10 -->
+        <article class="track-card" data-genre="rnb">
+            <div class="track-accent"></div>
+            <div class="track-body">
+                <div class="track-number">Track 10</div>
+                <h2 class="track-title">After Hours</h2>
+                <p class="track-desc">A sultry R&amp;B closer that wraps up the album with smooth, late-night energy. Deep bass, airy pads, and a whispered vocal delivery create an intimate atmosphere that lingers long after the last note fades.</p>
+                <audio controls src="after-hours.mp3"></audio>
+                <div class="track-tags">
+                    <span class="tag tag-genre">R&amp;B</span>
+                    <span class="tag tag-tool tag-suno">Suno AI</span>
+                </div>
+            </div>
+        </article>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p><span class="credit">&#128081; Crown City Records</span></p>
+        <p>All music generated using AI tools for educational purposes.</p>
+        <p>Curated by Joseph Hudson &bull; April 2026</p>
+        <p style="margin-top: 10px; font-size: 0.78rem;">
+            AI Tools Used: Suno AI &bull; Udio AI &bull; Soundraw AI &bull;
+            Website coded with ChatGPT, Claude &amp; Copilot
+        </p>
+    </footer>
+
+    <!-- JAVASCRIPT — Genre Filtering -->
+    <script>
+        // Get all filter buttons and track cards
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const trackCards = document.querySelectorAll('.track-card');
+
+        // When a filter button is clicked, show/hide cards by genre
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const filter = btn.getAttribute('data-filter');
+                trackCards.forEach(card => {
+                    const genre = card.getAttribute('data-genre');
+                    card.style.display = (filter === 'all' || genre === filter) ? '' : 'none';
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
